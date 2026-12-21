@@ -289,7 +289,10 @@ class app(commands.Cog):
                         try:
                             user_id = after.id
                             email = db.get_useremail(user_id)
-                            plexhelper.plexremove(plex,email)
+                            if not plexhelper.plexremove(plex, email):
+                                print("{} Cannot remove this user from plex, email kept in db.".format(email))
+                                plex_processed = True
+                                break
                             deleted = db.remove_email(user_id)
                             if deleted:
                                 print("Removed Plex email {} from db".format(after.name))
@@ -355,17 +358,24 @@ class app(commands.Cog):
 
     @commands.Cog.listener()
     async def on_member_remove(self, member):
-        if USE_PLEX and plex_configured:
-            email = db.get_useremail(member.id)
-            plexhelper.plexremove(plex,email)
-        
+        email = db.get_useremail(member.id)
+        plex_removed = True
+        if plexhelper.verifyemail(email):
+            if USE_PLEX and plex_configured:
+                plex_removed = plexhelper.plexremove(plex, email)
+            else:
+                plex_removed = False
+                print("WARNING: Plex disabled or not configured, Plex access of {} was not removed.".format(email))
+
         if USE_JELLYFIN and jellyfin_configured:
             jellyfin_username = db.get_jellyfin_username(member.id)
             jelly.remove_user(JELLYFIN_SERVER_URL, JELLYFIN_API_KEY, jellyfin_username)
-            
-        deleted = db.delete_user(member.id)
-        if deleted:
-            print("Removed {} from db because user left discord server.".format(email))
+
+        if not plex_removed:
+            print("Kept {} in db: Plex access of {} still has to be removed (/plex remove).".format(member.name, email))
+            return
+        if db.delete_user(member.id):
+            print("Removed {} from db because user left discord server.".format(member.name))
 
     @app_commands.checks.has_permissions(administrator=True)
     @plex_commands.command(name="invite", description="Invite a user to Plex")
