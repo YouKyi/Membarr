@@ -1,0 +1,19 @@
+app/bot/cogs/app.py
+  s_50ade730c6a723::t_8877d04d3e72f3 292-295,361-369,373-378
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "39134e119e8755b36388c87aa5176dd96baaa83f",
+  "prompts": {},
+  "sessions": {
+    "s_50ade730c6a723": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8bb42e9d-5ef2-402d-a0d9-1b4180f249c8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "AGASSEAU Alexandre <alexandre.agasseau@youkyi.fr>"
+    }
+  }
+}
